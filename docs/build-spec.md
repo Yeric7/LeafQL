@@ -81,7 +81,7 @@ For manual testing, record the current Quick Look extension choices in System Se
 1. Prove registration and the static reply. Save results for both Finder surfaces and identify any host limitations.
 2. Build PreviewCore with fixture tests, then connect the adapter. Verify security boundaries and performance before adding preferences.
 3. Polish typography and the setup window. Complete compatibility, accessibility and rollback checks.
-4. For external distribution, verify dependency notices, sign with Developer ID, enable hardened runtime, notarize and staple the distribution artifact. Test a downloaded copy on a clean Mac. Keep builds local during prototyping.
+4. For external distribution, verify dependency notices, sign with Developer ID, enable hardened runtime, notarize and staple the distribution artifact. Test a downloaded copy on a clean Mac. Until then, publish ad hoc signed builds only as prereleases, with the Open Anyway steps stated.
 
 **Deferred decisions** — local images require a scoped access design and strict byte/pixel limits. Investigate CID attachments only after establishing permitted access. Consider diagrams, math, custom themes, Finder thumbnails and additional suffixes separately after v1. Editing and conversion are outside the product scope.
 
