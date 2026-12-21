@@ -56,7 +56,9 @@ enum Preview {
         guard let html = leaf_render(text, text.utf8.count) else { return fallback(data) }
         defer { free(html) }
         guard strlen(html) <= 8 * 1024 * 1024 else { return fallback(data) }
-        return page(metadata + styleBlocks(String(cString: html)))
+        let body = navigation(highlight(styleBlocks(String(cString: html))))
+        guard body.utf8.count <= 8 * 1024 * 1024 else { return fallback(data) }
+        return page(metadata + body)
     }
 
     // Only match markup emitted by cmark. Raw HTML and fenced examples are escaped.
@@ -80,6 +82,7 @@ enum Preview {
     static func page(_ body: String) -> String {
         """
         <!doctype html><html><head><meta charset="utf-8">
+        <meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
         <style>
         :root{color-scheme:light dark;--paper:#fff;--ink:#302f2c;--muted:#696762;--accent:#24705d;
@@ -96,8 +99,21 @@ enum Preview {
         h1,h2,h3,h4,h5,h6{line-height:1.2;letter-spacing:-.025em;margin:1.35em 0 .55em;text-wrap:balance}
         h1{font-size:clamp(26px,4.4vw,34px)}h2{font-size:23px}h3{font-size:19px}
         p,ul,ol,table,pre,blockquote{margin:0 0 1.1em}
-        .link{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;
-          text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:.2em}
+        a{color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--accent);font-weight:600}
+        a:hover,a:focus-visible{color:var(--accent)}
+        a[href^="http" i]::after{content:" ↗";font-size:.75em;color:var(--accent)}
+        .link{font-weight:500}
+        .outline{margin:0 0 1.4em;color:var(--muted);font-size:14px}
+        summary{cursor:pointer;font-weight:600}
+        nav{border-left:1px solid var(--line);margin:.65em 0;padding-left:1em}
+        nav a{display:block;padding:3px 0;font-weight:500;text-decoration:none}
+        nav .depth-3{padding-left:1.2em}
+        :target{scroll-margin-top:1em;color:var(--accent)}
+        .footnotes,footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:2em;padding-top:1em}
+        .footnote-ref a,.footnote-backref,footer a{text-decoration:none;color:var(--accent)}
+        .tok1{color:var(--muted);font-style:italic}.tok2{color:var(--accent)}.tok3{color:var(--code)}
+        .tok4{color:#7640a4;font-weight:600}
+        @media(prefers-color-scheme:dark){.tok4{color:#d3adff}}
         .destination{font-size:.86em;font-weight:400;color:var(--muted)}
         .image{font-size:.9em;color:var(--muted)}
         blockquote{border-left:3px solid var(--ink);padding:2px 0 2px 16px}

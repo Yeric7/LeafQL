@@ -1,4 +1,4 @@
-# Everything below must stay inert
+# Nothing should load automatically
 
 <script>console.log("unexpected")</script>
 
@@ -9,7 +9,10 @@
 ![Local](file:///tmp/example.png)
 
 [Local link](file:///tmp/example.txt)
-[External link](https://example.invalid/)
+[Web link only on click](https://example.invalid/)
+[Script](javascript:alert%281%29)
+[Data](data:text/html,hello)
+[Network path](//example.invalid/test)
 [Custom scheme](sample-app://open)
 
 ```html

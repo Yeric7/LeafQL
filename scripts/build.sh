@@ -11,7 +11,7 @@ cp Resources/LeafQLPreview.plist "$ext/Contents/Info.plist"
 cp Fixtures/Reading.md .build/cmark/COPYING "$app/Contents/Resources/"
 clang -O2 -I.build/cmark/src -I.build/cmark/extensions -I.build/native/src -I.build/native/extensions -c Sources/PreviewCore/Bridge.c -o .build/Bridge.o
 clang -c Sources/LeafQLPreview/Entry.c -o .build/Entry.o
-core=(-parse-as-library -import-objc-header Sources/PreviewCore/Bridge.h Sources/PreviewCore/Render.swift .build/Bridge.o .build/native/extensions/libcmark-gfm-extensions.a .build/native/src/libcmark-gfm.a)
+core=(-parse-as-library -import-objc-header Sources/PreviewCore/Bridge.h Sources/PreviewCore/Render.swift Sources/PreviewCore/Reading.swift .build/Bridge.o .build/native/extensions/libcmark-gfm-extensions.a .build/native/src/libcmark-gfm.a)
 swiftc "${core[@]}" Tests/PreviewCoreTests/RenderTests.swift -o .build/tests
 .build/tests
 swiftc -O "${core[@]}" Sources/Export/main.swift -o .build/leafql-html

@@ -21,10 +21,10 @@ The reference Mac has QLMarkdown 1.5.2 enabled. Its extension declares a data-ba
 | Body | System font, 16 CSS px, 1.55 line height, centred column up to 76ch, fluid side margins from 12 to 40 px. Keep short notes aligned near the top. |
 | Structure | Preserve h1–h6 and list nesting. Use 28, 23 and 19 px for the largest headings. Distinguish smaller levels with weight and spacing. No automatic title duplication. |
 | Quotes and rules | Subtle leading border and inset for quotes. Use a thin divider for thematic breaks. |
-| Code | System monospace, 14 px. Tint inline code. Preserve whitespace inside fences, wrap long lines within the block, show optional language as escaped text. No syntax engine in v1. |
+| Code | System monospace, 14 px. Tint inline code. Preserve whitespace inside fences, wrap long lines within the block, show optional language as escaped text. Highlight keywords, literals and comments for common languages with a bounded local tokenizer. |
 | Tables | Semantic header cells, alignment and light row separators. Wrap cells where possible. Confine horizontal overflow to the table. |
 | Tasks | Render checked and unchecked markers with accessible text equivalents. No interactive controls. Support strikethrough. |
-| Links and images | Show link label and readable destination as inert text. Wrap long URLs. Show image alt text with an image marker or “Image” if empty. Never fetch, open or resolve a destination. |
+| Links and images | HTTP(S) links and remote image captions open on click. Keep section navigation inside the preview. Local paths and unsupported destinations remain text. |
 | Front matter | If the first line is three dashes and a closing delimiter occurs within 8 KiB with a key/value line between, present the block as compact preformatted metadata. Otherwise use normal Markdown. Never evaluate YAML. |
 | Embedded HTML | Display as escaped source. Unsupported syntax stays readable. Preserve Unicode, accented text and bidirectional content. |
 
@@ -52,9 +52,9 @@ The prototype uses swiftc and clang with two signed bundles. Run scripts/build.s
 
 For each request, accept only a regular file supplied by Quick Look. Read in chunks off the main thread up to 2 MiB plus one byte. Never rely on metadata alone. Strip a UTF-8 BOM, normalise CRLF and CR, and reject invalid UTF-8 or NUL bytes with a short status document. An empty or whitespace-only file displays “Empty Markdown file”.
 
-The prototype links [cmark-gfm](https://github.com/github/cmark-gfm) directly, using the pinned commit in scripts/deps.sh. It rewrites link, image and raw HTML nodes before safe-mode HTML rendering. The following additional hardening remains a release target. Verify tables, tasks and strikethrough against the pinned version. Walk the tree with an allowlist of semantic elements. Escape every document-derived text value, including code, metadata and destinations. Generate classes from fixed enums only. No source-controlled attributes, raw HTML passthrough, scripts, web fonts or external styles. If a node cannot be represented, escape its source range or fall back to escaped text.
+The prototype links [cmark-gfm](https://github.com/github/cmark-gfm) directly, using the pinned commit in scripts/deps.sh. It rewrites link, image and raw HTML nodes before safe-mode HTML rendering. The following additional hardening remains a release target. Verify tables, tasks and strikethrough against the pinned version. Walk the tree with an allowlist of semantic elements. Escape every document-derived text value, including code, metadata and destinations. Generate classes from fixed enums only. Use cmark escaping for approved link destinations. No raw HTML passthrough, scripts, web fonts or external styles. If a node cannot be represented, escape its source range or fall back to escaped text.
 
-Use a fixed HTML shell with UTF-8 metadata and a restrictive content security policy allowing only built-in inline styles. Treat the policy as additional protection. Emit no active URL attributes. Sandbox both targets without network entitlements or broad filesystem exceptions. Never retain file bodies, paths or rendered previews in app storage, telemetry or logs. Finder may manage its own caches.
+Use a fixed HTML shell with UTF-8 metadata and a restrictive content security policy allowing only built-in inline styles. Treat the policy as additional protection. Allow only HTTP(S) and document fragments in anchors. Emit no external resource loads. Sandbox both targets without network entitlements or broad filesystem exceptions. Never retain file bodies, paths or rendered previews in app storage, telemetry or logs. Finder may manage its own caches.
 
 ### Resource and error policy
 
@@ -83,7 +83,7 @@ For manual testing, record the current Quick Look extension choices in System Se
 3. Polish typography and the setup window. Complete compatibility, accessibility and rollback checks.
 4. For external distribution, verify dependency notices, sign with Developer ID, enable hardened runtime, notarize and staple the distribution artifact. Test a downloaded copy on a clean Mac. Keep builds local during prototyping.
 
-**Deferred decisions** — local images require a scoped access design and strict byte/pixel limits. Investigate CID attachments only after establishing permitted access. Consider syntax highlighting, diagrams, math, custom themes, Finder thumbnails and additional suffixes separately after v1. Editing and conversion are outside the product scope.
+**Deferred decisions** — local images require a scoped access design and strict byte/pixel limits. Investigate CID attachments only after establishing permitted access. Consider diagrams, math, custom themes, Finder thumbnails and additional suffixes separately after v1. Editing and conversion are outside the product scope.
 
 ## 5. Engineering references
 

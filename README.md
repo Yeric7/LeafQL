@@ -4,7 +4,15 @@ Read Markdown in Finder. Select a `.md` or `.markdown` file and press **Space**.
 
 LeafQL renders headings, tables, task lists, quotes and code in a single reading column that follows your Mac’s appearance. GitHub-style alerts get distinct labels and colours. Front matter stays separate from the document title.
 
-Previews work offline. Embedded HTML appears as text, links stay inert and images show their descriptions. Large files get a limited text preview above 2 MiB.
+## Reading and navigation
+
+- Click an HTTP or HTTPS link to open the default browser. Markdown references and plain web addresses work too. Hover over a web link to inspect its destination.
+- Expand **On this page** to jump between headings. The outline appears with four or more headings at levels 1–3. Follow footnote numbers and use ↩ to return.
+- Fenced code blocks get language labels and lightweight colour highlighting for common languages. Large snippets fall back to plain code.
+- Remote images appear as clickable captions. Local images appear as descriptions. No document assets are fetched to build a preview.
+- Local paths, custom app schemes and raw HTML remain inactive. Files over 2 MiB get a limited text preview.
+
+Try the [interactive sample](Fixtures/Links.md) in Finder.
 
 ## Build on macOS
 
