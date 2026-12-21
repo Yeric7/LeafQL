@@ -82,11 +82,11 @@ enum Preview {
         <!doctype html><html><head><meta charset="utf-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
         <style>
-        :root{color-scheme:light dark;--paper:#fff;--ink:#202420;--muted:#626a66;--accent:#24705d;
-          --line:#dfe5e1;--wash:#f4f6f5;--quote:#eff7f4}
+        :root{color-scheme:light dark;--paper:#fff;--ink:#302f2c;--muted:#696762;--accent:#24705d;
+          --line:#e7e6e3;--wash:#f5f5f3;--code:#ac3d39}
         @media(prefers-color-scheme:dark){
-          :root{--paper:#1c1d1f;--ink:#edeeef;--muted:#afb6b6;--accent:#85d6ba;
-            --line:#393d40;--wash:#26282b;--quote:#212e2c}
+          :root{--paper:#191919;--ink:#eae9e6;--muted:#afb6b6;--accent:#85d6ba;
+            --line:#383838;--wash:#262626;--code:#ff9690}
         }
         html{background:var(--paper);color:var(--ink)}
         body{font:16px/1.58 -apple-system,sans-serif;margin:auto;max-width:72ch;
@@ -96,9 +96,14 @@ enum Preview {
         h1,h2,h3,h4,h5,h6{line-height:1.2;letter-spacing:-.025em;margin:1.35em 0 .55em;text-wrap:balance}
         h1{font-size:clamp(26px,4.4vw,34px)}h2{font-size:23px}h3{font-size:19px}
         p,ul,ol,table,pre,blockquote{margin:0 0 1.1em}
-        blockquote{border-left:3px solid var(--accent);background:var(--quote);padding:12px 18px;border-radius:0 8px 8px 0}
+        .link{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;
+          text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:.2em}
+        .destination{font-size:.86em;font-weight:400;color:var(--muted)}
+        .image{font-size:.9em;color:var(--muted)}
+        blockquote{border-left:3px solid var(--ink);padding:2px 0 2px 16px}
+        :not(pre)>code{color:var(--code)}
         blockquote p{margin:0}blockquote p+p{margin-top:.35em}
-        .alert{--tone:#3375c5;border-color:var(--tone);background:color-mix(in srgb,var(--tone) 8%,var(--paper))}
+        .alert{border-radius:0 8px 8px 0;padding:12px 18px;--tone:#3375c5;border-color:var(--tone);background:color-mix(in srgb,var(--tone) 8%,var(--paper))}
         .tip{--tone:var(--accent)}.warning{--tone:#aa6600}.important{--tone:#8453bc}.caution{--tone:#cb4147}
         .alert>strong{display:block;margin-bottom:3px;font-size:14px;color:color-mix(in srgb,var(--tone) 68%,var(--ink))}
         .alert>:last-child{margin-bottom:0}
@@ -113,9 +118,11 @@ enum Preview {
         td,th{padding:.5em 1em}td{border-top:1px solid var(--line)}
         th{background:var(--wash);font-weight:600}th:not([align]){text-align:left}
         hr{border:0;border-top:1px solid var(--line);margin:1.6em 0}
-        ul,ol{padding-left:1.45em}li::marker{color:var(--accent)}li+li{margin-top:.15em}
+        ul,ol{padding-left:1.45em}li::marker{color:var(--ink)}li+li{margin-top:.15em}
         li ul,li ol{margin:.15em 0}del{color:var(--muted)}
         li:has(>input[type=checkbox]:first-child){list-style:none}
+        li:has(>input:checked){color:var(--muted)}
+        li:has(>input:checked)>:is(ul,ol){color:var(--ink)}
         input[type=checkbox]{appearance:none;width:15px;height:15px;border:1.5px solid var(--muted);
           border-radius:4px;vertical-align:-2px;margin:0 5px 0 -22px;opacity:1}
         input:checked{background:var(--accent);border-color:var(--accent)}

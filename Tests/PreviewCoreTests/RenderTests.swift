@@ -15,6 +15,12 @@ import Foundation
         precondition(guide.contains(">sh</span>"))
         let literal = Preview.render(Data("```\n> [!TIP]\n```".utf8))
         precondition(literal.contains("[!TIP]"))
+        precondition(reading.contains(#"<span class="link">route</span><span class="destination"> (https://example.org/route)</span>"#))
+        let links = Preview.render(Data("[**Guide**](./file.md) <https://example.org> [](docs) [unsafe](<x&y>)".utf8))
+        precondition(links.contains(#"<span class="link"><strong>Guide</strong></span>"#))
+        precondition(links.components(separatedBy: "https://example.org").count == 2)
+        precondition(links.contains(#"<span class="link">docs</span>"#))
+        precondition(links.contains("x&amp;y") && !links.contains("href="))
         let safety = Preview.read(URL(fileURLWithPath: "Fixtures/Safety.md"))
         precondition(safety.contains("last paragraph") && safety.contains("&lt;script&gt;"))
         for item in ["<script", "<img", "href=", "<iframe", "private.png", "pixel.png"] {
