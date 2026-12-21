@@ -32,18 +32,18 @@ Support automatic light and dark appearance with system fonts, explicit foregrou
 
 ## 3. Implementation plan
 
-Use Swift and an Xcode project with two signed targets plus a local Swift package. Keep the package independent of Finder so most work can run with Swift Package Manager alone.
+The prototype uses swiftc and clang with two signed bundles. Run scripts/build.sh to compile, test and package with Command Line Tools alone. Swift Package Manager failed to link its manifest on the development Mac. Keep PreviewCore independent of Finder.
 
 | Component | Responsibility |
 | --- | --- |
 | LeafQL.app | SwiftUI setup window with a sample file, enablement instructions, version and troubleshooting. Embed the extension. No default editor registration, launch agent or shared preferences. |
 | LeafQLPreview.appex | Thin QuickLookUI adapter. Read the provided file, invoke PreviewCore, return a reply. No mutable shared document state. |
-| PreviewCore | Bounded decoding, metadata detection, Markdown parsing, HTML emission, built-in CSS and fallback documents. Test with swift test. |
+| PreviewCore | Bounded decoding, metadata detection, Markdown parsing, HTML emission, built-in CSS and fallback documents. Test with the standalone test executable. |
 
 ### First integration experiment
 
-1. Install or select full Xcode. The reference Mac currently selects Command Line Tools with Swift 6.4.4. Confirm the selected SDK and signing team. Use distinct reverse-DNS bundle IDs under the same team.
-2. Add the macOS Quick Look Preview Extension target. Set NSExtensionPointIdentifier to com.apple.quicklook.preview and NSExtensionPrincipalClass to $(PRODUCT_MODULE_NAME).PreviewProvider. Under NSExtensionAttributes set QLIsDataBasedPreview to true and QLSupportedContentTypes initially to net.daringfireball.markdown and com.unknown.md. Omit the storyboard entry. Do not claim public.text, public.plain-text or public.data.
+1. Select Apple Command Line Tools. The reference Mac currently selects Command Line Tools with Swift 6.4.4. Confirm the selected SDK and signing team. Use distinct reverse-DNS bundle IDs under the same team.
+2. Add the macOS Quick Look Preview Extension target. Set NSExtensionPointIdentifier to com.apple.quicklook.preview and NSExtensionPrincipalClass to LeafQLProvider. Under NSExtensionAttributes set QLIsDataBasedPreview to true and QLSupportedContentTypes initially to net.daringfireball.markdown and com.unknown.md. Omit the storyboard entry. Do not claim public.text, public.plain-text or public.data.
 3. Subclass QLPreviewProvider, conform to QLPreviewingController and implement providePreview(for:completionHandler:). Return a QLPreviewReply with HTML content type, UTF-8 encoding and a suggested 800 × 900 size. Start with a distinctive static heading and one wide table. Verify HTML, inline CSS, scrolling, colour scheme and accessibility in both Finder surfaces.
 4. Check the file’s actual content type using mdls and URL resource values. If a clean Mac lacks a Markdown mapping, test an imported type declaration for net.daringfireball.markdown with both suffixes in the host. Verify .txt and the default editor remain unchanged. Add identifiers only for reproduced failures.
 5. If the HTML host cannot meet core reading or accessibility requirements, prototype a view-based QLPreviewingController with a native text view and compare the same fixtures before replacing the adapter.
@@ -52,7 +52,7 @@ Use Swift and an Xcode project with two signed targets plus a local Swift packag
 
 For each request, accept only a regular file supplied by Quick Look. Read in chunks off the main thread up to 2 MiB plus one byte. Never rely on metadata alone. Strip a UTF-8 BOM, normalise CRLF and CR, and reject invalid UTF-8 or NUL bytes with a short status document. An empty or whitespace-only file displays “Empty Markdown file”.
 
-Use a tagged [Swift Markdown](https://github.com/swiftlang/swift-markdown) release compatible with the selected toolchain. Commit the application’s resolved dependencies. Its cmark-gfm parser supplies a syntax tree. Verify tables, tasks and strikethrough against the pinned version. Walk the tree with an allowlist of semantic elements. Escape every document-derived text value, including code, metadata and destinations. Generate classes from fixed enums only. No source-controlled attributes, raw HTML passthrough, scripts, web fonts or external styles. If a node cannot be represented, escape its source range or fall back to escaped text.
+The prototype links [cmark-gfm](https://github.com/github/cmark-gfm) directly, using the pinned commit in scripts/deps.sh. It rewrites link, image and raw HTML nodes before safe-mode HTML rendering. The following additional hardening remains a release target. Verify tables, tasks and strikethrough against the pinned version. Walk the tree with an allowlist of semantic elements. Escape every document-derived text value, including code, metadata and destinations. Generate classes from fixed enums only. No source-controlled attributes, raw HTML passthrough, scripts, web fonts or external styles. If a node cannot be represented, escape its source range or fall back to escaped text.
 
 Use a fixed HTML shell with UTF-8 metadata and a restrictive content security policy allowing only built-in inline styles. Treat the policy as additional protection. Emit no active URL attributes. Sandbox both targets without network entitlements or broad filesystem exceptions. Never retain file bodies, paths or rendered previews in app storage, telemetry or logs. Finder may manage its own caches.
 
