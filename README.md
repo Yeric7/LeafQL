@@ -6,13 +6,13 @@ LeafQL renders headings, tables, task lists, quotes and code in a single reading
 
 ## Install the beta
 
-1. Download `LeafQL-0.1.dmg` from [Releases](https://github.com/Yeric7/LeafQL/releases) and open it.
+1. Download `LeafQL-0.1.1.dmg` from [Releases](https://github.com/Yeric7/LeafQL/releases) and open it.
 2. Drag LeafQL into **Applications**.
-3. Open LeafQL. macOS blocks it because the beta is not notarized by Apple. Close the message.
+3. Open LeafQL. macOS blocks it because the beta is not notarized by Apple. Click **Done**, not Move to Trash.
 4. Go to **System Settings → Privacy & Security**, scroll to the LeafQL message and click **Open Anyway**.
 5. Open LeafQL once more, then select a Markdown file in Finder and press **Space**.
 
-LeafQL does not need to stay open. If a different viewer appears, see [Test in Finder](#test-in-finder). To uninstall, move LeafQL to the Trash.
+The disk image includes an illustrated Install Guide with these steps. LeafQL does not need to stay open. If a different viewer appears, see [Test in Finder](#test-in-finder). To uninstall, move LeafQL to the Trash.
 
 The app targets macOS 14 and later and contains both Apple silicon and Intel code. It has been tested in Finder on Apple silicon with macOS 27.3 only.
 

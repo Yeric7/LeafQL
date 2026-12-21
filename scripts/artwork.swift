@@ -91,34 +91,44 @@ for points in [16, 32, 128, 256, 512] {
 }
 try run("/usr/bin/iconutil", ["-c", "icns", iconset.path, "-o", "Resources/LeafQL.icns"])
 
-// The disk image window is 600 × 400 points. Icons sit at y = 165 from the top.
+// The disk image window is 600 × 480 points. Icons sit at y = 165 from the top.
 func background() {
     color(0xF3F1EA).setFill()
-    NSRect(x: 0, y: 0, width: 600, height: 400).fill()
+    NSRect(x: 0, y: 0, width: 600, height: 480).fill()
     func line(_ text: String, _ size: CGFloat, _ weight: NSFont.Weight, _ ink: Int, top: CGFloat) {
         let style = NSMutableParagraphStyle()
         style.alignment = .center
         let string = NSAttributedString(string: text, attributes: [
             .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color(ink), .paragraphStyle: style])
-        string.draw(in: NSRect(x: 20, y: 400 - top - size * 1.4, width: 560, height: size * 1.4))
+        string.draw(in: NSRect(x: 20, y: 480 - top - size * 1.4, width: 560, height: size * 1.4))
     }
     line("Drag LeafQL into Applications, then open it once", 17, .semibold, 0x302F2C, top: 34)
     let arrow = NSBezierPath()
     arrow.lineWidth = 5
     arrow.lineCapStyle = .round
     arrow.lineJoinStyle = .round
-    arrow.move(to: NSPoint(x: 265, y: 235))
-    arrow.line(to: NSPoint(x: 335, y: 235))
-    arrow.move(to: NSPoint(x: 315, y: 255))
-    arrow.line(to: NSPoint(x: 335, y: 235))
-    arrow.line(to: NSPoint(x: 315, y: 215))
+    arrow.move(to: NSPoint(x: 265, y: 315))
+    arrow.line(to: NSPoint(x: 335, y: 315))
+    arrow.move(to: NSPoint(x: 315, y: 335))
+    arrow.line(to: NSPoint(x: 335, y: 315))
+    arrow.line(to: NSPoint(x: 315, y: 295))
     color(0x24705D).setStroke()
     arrow.stroke()
-    line("macOS will block the first launch. This beta isn’t notarized by Apple.", 13, .regular, 0x5C5A55, top: 300)
-    line("System Settings → Privacy & Security → Open Anyway", 13, .semibold, 0x302F2C, top: 324)
+    color(0xDAD6CA).setFill()
+    NSRect(x: 40, y: 205, width: 520, height: 1).fill()
+    func note(_ text: String, _ size: CGFloat, _ weight: NSFont.Weight, _ ink: Int, top: CGFloat) {
+        NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color(ink)])
+            .draw(at: NSPoint(x: 215, y: 480 - top - size * 1.4))
+    }
+    note("“LeafQL” Not Opened? That’s expected.", 15, .semibold, 0x302F2C, top: 300)
+    note("1.  Click Done, not Move to Trash", 13, .regular, 0x302F2C, top: 330)
+    note("2.  System Settings → Privacy & Security", 13, .regular, 0x302F2C, top: 353)
+    note("3.  Scroll down, click Open Anyway", 13, .regular, 0x302F2C, top: 376)
+    note("Double-click Install Guide for pictures.", 12, .regular, 0x5C5A55, top: 405)
 }
 let backgrounds = [1, 2].map { work.appendingPathComponent("background@\($0)x.png") }
 for (index, url) in backgrounds.enumerated() {
-    try png(NSSize(width: 600, height: 400), scale: CGFloat(index + 1), to: url, draw: background)
+    try png(NSSize(width: 600, height: 480), scale: CGFloat(index + 1), to: url, draw: background)
 }
 try run("/usr/bin/tiffutil", ["-cathidpicheck"] + backgrounds.map(\.path) + ["-out", "Resources/dmg-background.tiff"])

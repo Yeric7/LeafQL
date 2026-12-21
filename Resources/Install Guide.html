@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Install LeafQL</title>
+<style>
+:root{color-scheme:light dark;--paper:#f3f1ea;--card:#fff;--ink:#302f2c;--muted:#5c5a55;--accent:#24705d;--on:#fff;--line:#d9d6cc;--win:#ececec;--btn:#fff}
+@media(prefers-color-scheme:dark){:root{--paper:#191919;--card:#242424;--ink:#eae9e6;--muted:#b3b1ab;--accent:#85d6ba;--on:#12241e;--line:#3d3d3d;--win:#333;--btn:#4a4a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 -apple-system,sans-serif}
+main{max-width:860px;margin:auto;padding:48px 24px 64px}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:21px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 12px}.lead{color:var(--muted);max-width:60ch;margin-bottom:32px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:center;padding:28px 0;border-top:1px solid var(--line)}
+.button{display:inline-block;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none;padding:9px 16px;border-radius:8px}
+.button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.small{font-size:14px;color:var(--muted)}
+.mock{background:var(--win);border:1px solid var(--line);border-radius:14px;padding:18px;font-size:13px;line-height:1.4;user-select:none}
+.mock b{display:block}.row{display:flex;gap:8px;align-items:center}
+.k{flex:1;text-align:center;background:var(--btn);border:1px solid var(--line);border-radius:7px;padding:5px 8px;white-space:nowrap}
+.pick{outline:3px solid var(--accent);outline-offset:2px;font-weight:600}
+.dim{opacity:.5}.path{background:var(--card);border-radius:8px;padding:10px 12px;margin-top:10px}
+.path .k{flex:none}.path span:first-child{flex:1}
+footer{border-top:1px solid var(--line);padding-top:24px}
+@media(max-width:720px){li{grid-template-columns:1fr;gap:16px}}
+</style></head><body><main>
+<h1>Install LeafQL</h1>
+<p class="lead">macOS blocks LeafQL the first time because this free beta is not notarized by Apple. You approve it once. Only do this if you downloaded it from github.com/Yeric7/LeafQL.</p>
+<ol>
+<li><div><h2>1. Drag LeafQL into Applications</h2><p>Then open LeafQL from your Applications folder.</p></div>
+<div class="mock" aria-hidden="true"><div class="row"><span class="k pick">LeafQL</span>→<span class="k">Applications</span></div></div></li>
+<li><div><h2>2. Click Done</h2><p>macOS says LeafQL was not opened. That is expected. Don’t click Move to Trash.</p></div>
+<div class="mock" aria-hidden="true"><b>“LeafQL” Not Opened</b><p>Apple could not verify “LeafQL” is free of malware…</p><div class="row"><span class="k dim">Move to Trash</span><span class="k pick">Done</span></div></div></li>
+<li><div><h2>3. Click Open Anyway</h2><p>In Privacy &amp; Security, scroll down to <strong>Security</strong>. The LeafQL message appears there after step 2.</p>
+<p><a class="button" href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security">Open Privacy &amp; Security</a></p>
+<p class="small">If the button does nothing, open System Settings and choose Privacy &amp; Security in the sidebar.</p></div>
+<div class="mock" aria-hidden="true"><b>Security</b><div class="path row"><span>“LeafQL” was blocked to protect your Mac.</span><span class="k pick">Open Anyway</span></div></div></li>
+<li><div><h2>4. Confirm</h2><p>Click <strong>Open Anyway</strong> again and enter your Mac password or use Touch ID. The LeafQL window opens.</p></div>
+<div class="mock" aria-hidden="true"><b>Open “LeafQL”?</b><p></p><div class="row"><span class="k dim">Move to Trash</span><span class="k pick">Open Anyway</span><span class="k dim">Done</span></div></div></li>
+<li><div><h2>5. Press Space on a Markdown file</h2><p>Select a <code>.md</code> file in Finder and press Space. You can close LeafQL. It doesn’t need to stay open.</p></div>
+<div class="mock" aria-hidden="true"><div class="row"><span class="k">Notes.md</span>+<span class="k pick">Space</span></div></div></li>
+</ol>
+<footer><h2>Still seeing plain text or another viewer?</h2><p>Go to <strong>System Settings → General → Login Items &amp; Extensions → Quick Look</strong>. Turn on LeafQLPreview and turn off other Markdown viewers.</p></footer>
+</main></body></html>
