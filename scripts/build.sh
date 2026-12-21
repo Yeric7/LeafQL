@@ -14,6 +14,7 @@ clang -c Sources/LeafQLPreview/Entry.c -o .build/Entry.o
 core=(-parse-as-library -import-objc-header Sources/PreviewCore/Bridge.h Sources/PreviewCore/Render.swift .build/Bridge.o .build/native/extensions/libcmark-gfm-extensions.a .build/native/src/libcmark-gfm.a)
 swiftc "${core[@]}" Tests/PreviewCoreTests/RenderTests.swift -o .build/tests
 .build/tests
+swiftc -O "${core[@]}" Sources/Export/main.swift -o .build/leafql-html
 swiftc -O -application-extension "${core[@]}" Sources/LeafQLPreview/Provider.swift .build/Entry.o -o "$ext/Contents/MacOS/LeafQLPreview"
 swiftc -O Sources/LeafQL/main.swift -o "$app/Contents/MacOS/LeafQL"
 for bundle in "$ext" "$app"; do

@@ -1,19 +1,39 @@
 # LeafQL
 
-An experimental Markdown Quick Look extension for macOS. Select a .md file in Finder and press Space. The host app can reveal a sample file.
+Read Markdown in Finder. Select a `.md` or `.markdown` file and press **Space**. Move through neighbouring documents with the arrow keys.
 
-## Local build
+LeafQL renders headings, tables, task lists, quotes and code in a single reading column that follows your Mac’s appearance. GitHub-style alerts get distinct labels and colours. Front matter stays separate from the document title.
 
-Run `./scripts/build.sh` from this repository or choose **Build & test LeafQL** in T3. Requires macOS, Apple Command Line Tools, Git, Python 3 with venv and internet access on first build. Tested on Apple silicon with Swift 6.4.4. No full Xcode installation required.
+Previews work offline. Embedded HTML appears as text, links stay inert and images show their descriptions. Large files get a limited text preview above 2 MiB.
 
-The script installs CMake into a project-local environment, compiles [cmark-gfm](https://github.com/github/cmark-gfm) at a pinned revision, runs rendering checks, builds the app and extension, then signs and verifies both. The parser's COPYING file is bundled. The default ad hoc signature is for local experiments only. Set SIGN_IDENTITY to use an available signing identity.
+## Build on macOS
 
-- Open `.build/Reading.html` for the renderer output independently of Finder.
-- Run `open .build/LeafQL.app` or **Open LeafQL** in T3. Check registration with `pluginkit -m -A -D -i ch.yeric.LeafQL.Preview -vv`.
-- If another Markdown previewer is active, Finder may still use it. Check Quick Look in System Settings → General → Login Items & Extensions. Restore your previous selection after testing.
+The prototype targets macOS 14 and later. It was tested on Apple silicon with macOS 27.3 and Swift 6.4.4. Install Apple Command Line Tools, Git and Python 3 with venv. Full Xcode is optional.
 
-## Prototype status
+```sh
+git clone https://github.com/Yeric7/LeafQL.git
+cd LeafQL
+./scripts/build.sh
+open .build/LeafQL.app
+```
 
-Local build, signature verification, registration and rendering checks passed. Finder rendering remains unverified. On the development Mac, qlmanage -p -o terminated in ExtensionFoundation before returning output. QLMarkdown remained enabled. Test LeafQL in isolation before release.
+The first build downloads CMake into a local environment and builds a pinned revision of [cmark-gfm](https://github.com/github/cmark-gfm). The script runs the renderer tests, builds the host and extension, and verifies their signatures. The default ad hoc signature is for local use. For a signing identity already in your keychain, set `SIGN_IDENTITY`.
 
-[Build specification](docs/build-spec.md) · [Reading sample](Fixtures/Reading.md) · [Safety sample](Fixtures/Safety.md)
+## Test in Finder
+
+Choose **Show Sample** in the host app and press Space in Finder. If a different viewer opens, check **System Settings → General → Login Items & Extensions → Quick Look**. Enable LeafQLPreview and temporarily deselect other Markdown viewers. Restore your previous selection after testing.
+
+Try the [guide](Fixtures/Guide.markdown), [reading sample](Fixtures/Reading.md) and [safety sample](Fixtures/Safety.md). The guide should show Tip and Note callouts. The reading sample has a single main title. The safety sample displays script tags literally.
+
+## Export a preview
+
+```sh
+.build/leafql-html Fixtures/Guide.markdown > .build/example.html
+open .build/example.html
+```
+
+This uses the same renderer as the extension. It works independently of Finder and avoids a crash observed in Apple's `qlmanage -p -o` on the test Mac.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Yeric Gollut. The bundled parser retains its [upstream notices](THIRD-PARTY-NOTICES).

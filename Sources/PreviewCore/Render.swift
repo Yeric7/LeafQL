@@ -20,11 +20,15 @@ enum Preview {
         } catch { return page("File unavailable") }
     }
 
-    static func fallback(_ data: Data) -> String {
-        let text = String(decoding: data.prefix(65536), as: UTF8.self)
+    static func escape(_ text: String) -> String {
+        text
             .replacingOccurrences(of: "&", with: "&amp;")
             .replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;")
+    }
+
+    static func fallback(_ data: Data) -> String {
+        let text = escape(String(decoding: data.prefix(65536), as: UTF8.self))
         return page("<p>Limited preview · first 64 KiB at most</p><pre>\(text)</pre>")
     }
 
@@ -37,10 +41,40 @@ enum Preview {
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return page("Empty Markdown file")
         }
+        text = text.replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+        var metadata = ""
+        if text.hasPrefix("---\n"),
+           let end = text.range(of: "\n---\n", range: text.index(text.startIndex, offsetBy: 4)..<text.endIndex),
+           text[..<end.upperBound].utf8.count <= 8192 {
+            let header = String(text[..<end.lowerBound].dropFirst(4))
+            if header.range(of: #"(?m)^[\w.-]+:[ \t]"#, options: .regularExpression) != nil {
+                metadata = "<aside>\(escape(header))</aside>"
+                text.removeSubrange(..<end.upperBound)
+            }
+        }
         guard let html = leaf_render(text, text.utf8.count) else { return fallback(data) }
         defer { free(html) }
         guard strlen(html) <= 8 * 1024 * 1024 else { return fallback(data) }
-        return page(String(cString: html))
+        return page(metadata + styleBlocks(String(cString: html)))
+    }
+
+    // Only match markup emitted by cmark. Raw HTML and fenced examples are escaped.
+    static func styleBlocks(_ html: String) -> String {
+        var result = html
+        if html.contains("[!") {
+            for label in ["Note", "Tip", "Important", "Warning", "Caution"] {
+                let prefix = "<blockquote>\n<p>[!\(label.uppercased())]"
+                let heading = "<blockquote class=\"alert \(label.lowercased())\"><strong>\(label)</strong>"
+                result = result.replacingOccurrences(of: prefix + "\n", with: heading + "<p>")
+                    .replacingOccurrences(of: prefix + "</p>", with: heading)
+            }
+        }
+        return result.replacingOccurrences(
+            of: #"<pre><code class="language-([a-zA-Z0-9_+#.-]{1,24})">"#,
+            with: #"<pre><span class="lang">$1</span><code class="language-$1">"#,
+            options: .regularExpression)
+
     }
 
     static func page(_ body: String) -> String {
@@ -48,15 +82,46 @@ enum Preview {
         <!doctype html><html><head><meta charset="utf-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
         <style>
-        :root{color-scheme:light dark;--line:#8885;--wash:#8881}
-        body{font:16px/1.55 -apple-system,sans-serif;margin:auto;max-width:76ch;padding:clamp(12px,4vw,40px);overflow-wrap:anywhere}
-        body>:first-child{margin-top:0}h1,h2,h3{line-height:1.22;letter-spacing:-.02em}
-        h1{font-size:28px}h2{font-size:23px;margin-top:1.6em}h3{font-size:19px}
-        blockquote{border-left:3px solid #619e89;padding-left:1em;margin-inline:0}
-        code{font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--wash);padding:.15em .3em;border-radius:4px}
-        pre,table{overflow:auto;display:block}pre{background:var(--wash);padding:1em;border-radius:9px}
-        pre code{background:none;padding:0}table{border-collapse:collapse}td,th{padding:.4em .8em;border:1px solid var(--line)}
-        th{background:var(--wash)}hr{border:0;border-top:1px solid var(--line)}ul,ol{padding-left:1.5em}
+        :root{color-scheme:light dark;--paper:#fff;--ink:#202420;--muted:#626a66;--accent:#24705d;
+          --line:#dfe5e1;--wash:#f4f6f5;--quote:#eff7f4}
+        @media(prefers-color-scheme:dark){
+          :root{--paper:#1c1d1f;--ink:#edeeef;--muted:#afb6b6;--accent:#85d6ba;
+            --line:#393d40;--wash:#26282b;--quote:#212e2c}
+        }
+        html{background:var(--paper);color:var(--ink)}
+        body{font:16px/1.58 -apple-system,sans-serif;margin:auto;max-width:72ch;
+          padding:clamp(14px,5vw,44px);overflow-wrap:anywhere}
+        body>:first-child,aside+h1{margin-top:0}
+        aside{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--muted);margin-bottom:12px}
+        h1,h2,h3,h4,h5,h6{line-height:1.2;letter-spacing:-.025em;margin:1.35em 0 .55em;text-wrap:balance}
+        h1{font-size:clamp(26px,4.4vw,34px)}h2{font-size:23px}h3{font-size:19px}
+        p,ul,ol,table,pre,blockquote{margin:0 0 1.1em}
+        blockquote{border-left:3px solid var(--accent);background:var(--quote);padding:12px 18px;border-radius:0 8px 8px 0}
+        blockquote p{margin:0}blockquote p+p{margin-top:.35em}
+        .alert{--tone:#3375c5;border-color:var(--tone);background:color-mix(in srgb,var(--tone) 8%,var(--paper))}
+        .tip{--tone:var(--accent)}.warning{--tone:#aa6600}.important{--tone:#8453bc}.caution{--tone:#cb4147}
+        .alert>strong{display:block;margin-bottom:3px;font-size:14px;color:color-mix(in srgb,var(--tone) 68%,var(--ink))}
+        .alert>:last-child{margin-bottom:0}
+        .lang{display:block;font:600 11px -apple-system,sans-serif;letter-spacing:.09em;text-transform:uppercase;
+          color:var(--muted);margin-bottom:10px}
+        code{font:14px/1.55 ui-monospace,Menlo,monospace;background:var(--wash);padding:.15em .35em;border-radius:4px}
+        pre,table{overflow:auto;display:block}
+        pre{background:var(--wash);padding:14px 18px;border-radius:10px;white-space:pre-wrap;tab-size:4}
+        pre code{background:none;padding:0}
+        table{width:fit-content;max-width:100%;border-spacing:0;border:1px solid var(--line);border-radius:9px;
+          font-size:15px;font-variant-numeric:tabular-nums;box-sizing:border-box}
+        td,th{padding:.5em 1em}td{border-top:1px solid var(--line)}
+        th{background:var(--wash);font-weight:600}th:not([align]){text-align:left}
+        hr{border:0;border-top:1px solid var(--line);margin:1.6em 0}
+        ul,ol{padding-left:1.45em}li::marker{color:var(--accent)}li+li{margin-top:.15em}
+        li ul,li ol{margin:.15em 0}del{color:var(--muted)}
+        li:has(>input[type=checkbox]:first-child){list-style:none}
+        input[type=checkbox]{appearance:none;width:15px;height:15px;border:1.5px solid var(--muted);
+          border-radius:4px;vertical-align:-2px;margin:0 5px 0 -22px;opacity:1}
+        input:checked{background:var(--accent);border-color:var(--accent)}
+        input:checked:after{content:"";display:block;width:4px;height:8px;border:solid var(--paper);
+          border-width:0 2px 2px 0;transform:translate(4px,0) rotate(45deg)}
+        @media(max-width:420px){body{font-size:15px}td,th{padding:.4em .55em}pre{padding:10px}}
         </style></head><body>\(body)</body></html>
         """
     }

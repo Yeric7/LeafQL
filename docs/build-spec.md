@@ -21,7 +21,7 @@ The reference Mac has QLMarkdown 1.5.2 enabled. Its extension declares a data-ba
 | Body | System font, 16 CSS px, 1.55 line height, centred column up to 76ch, fluid side margins from 12 to 40 px. Keep short notes aligned near the top. |
 | Structure | Preserve h1–h6 and list nesting. Use 28, 23 and 19 px for the largest headings. Distinguish smaller levels with weight and spacing. No automatic title duplication. |
 | Quotes and rules | Subtle leading border and inset for quotes. Use a thin divider for thematic breaks. |
-| Code | System monospace, 14 px. Tint inline code. Preserve whitespace inside fences, scroll long blocks locally, show optional language as escaped text. No syntax engine in v1. |
+| Code | System monospace, 14 px. Tint inline code. Preserve whitespace inside fences, wrap long lines within the block, show optional language as escaped text. No syntax engine in v1. |
 | Tables | Semantic header cells, alignment and light row separators. Wrap cells where possible. Confine horizontal overflow to the table. |
 | Tasks | Render checked and unchecked markers with accessible text equivalents. No interactive controls. Support strikethrough. |
 | Links and images | Show link label and readable destination as inert text. Wrap long URLs. Show image alt text with an image marker or “Image” if empty. Never fetch, open or resolve a destination. |
